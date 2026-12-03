@@ -1,0 +1,1 @@
+export { cssComponent } from './cssComponent';
