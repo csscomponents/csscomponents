@@ -13,6 +13,7 @@ export default defineConfig({
     }),
   ],
   build: {
+    sourcemap: true, // Generates separate .map files for debugging
     lib: {
       entry: resolve(import.meta.dirname, "lib/index.ts"),
       name: "csscomponents", // global var name for UMD / IIFE builds
@@ -20,7 +21,7 @@ export default defineConfig({
     },
     rollupOptions: {
       // externalize deps we don't want bundled
-      external: [],
+      external: ['react', 'react-dom', 'react/jsx-runtime']
     }
   }
 })
