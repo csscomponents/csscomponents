@@ -44,6 +44,8 @@ Define your styles in an ordinary CSS Module (or a global stylesheet):
 
 Declare how CSS variables map to props, with full type inference:
 
+Each of your props must start with an underscore (\_). This prevents collisions with native element attributes, since every CSS Component must be a valid, styleable HTML or SVG node.
+
 ```tsx
 // Button.tsx
 import { cssComponent } from "@csscomponents/csscomponents";
@@ -63,6 +65,9 @@ export function Button(props: React.PropsWithChildren<{
     <StyledButton
       _background={isPrimary ? 'blue' : 'gray'}
       _fontSize={isPrimary ? '1.3rem' : '1rem'}
+      onClick={() => doSomething()}
+      aria-disabled={false}
+      type="button"
     >
       {props.children}
     </StyledButton>
