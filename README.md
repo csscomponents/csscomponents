@@ -77,8 +77,6 @@ Now consumers get typed, autocompleted props — and under the hood it's just pl
 // renders: <button class="Button_button__x2f" style="--btn-bg:blue;--btn-size:1.3rem">
 ```
 
-Change a variable name in your CSS and the TypeScript compiler tells you every prop that broke. That's the whole idea.
-
 ## How it compares
 
 | | `styled-components` / Emotion | Linaria / vanilla-extract | Plain CSS / CSS Modules | **csscomponents** |
