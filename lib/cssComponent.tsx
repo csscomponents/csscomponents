@@ -1,29 +1,20 @@
 import {
     forwardRef,
-    useCallback,
     useEffect,
     useRef,
     type ComponentPropsWithoutRef,
     type ElementType,
 } from "react";
 import { assignRefs } from "./refs";
-
-type StylableTagMap = SVGElementTagNameMap & HTMLElementTagNameMap;
-type StylableTagName = keyof StylableTagMap;
-
-const useSetCssVar = (
-    ref: { readonly current: ElementCSSInlineStyle | null }
-) => useCallback((changes: Record<string, string>) => {
-    Object.entries(changes).forEach(([variable, value]) => {
-        ref.current?.style.setProperty(variable, value);
-    });
-// oxlint-disable-next-line react/exhaustive-deps - style exists on a ref and should not count
-}, []);
-
-type CssVarRecord = Record<`_${string}`, `--${string}`>;
-type RejectInvalidKeys<
-    Vars extends CssVarRecord
-> = { [K in keyof Vars]: K extends `_${string}` ? Vars[K] : never };
+import type {
+    CssVar,
+    CssVarProp,
+    CssVarRecord,
+    RejectInvalidKeys,
+    StylableTagMap,
+    StylableTagName,
+} from "./types";
+import { useSetCssVar } from "./useSetCssVar";
 
 export function cssComponent<
     const Vars extends CssVarRecord,
@@ -45,13 +36,13 @@ export function cssComponent<
         const ref = useRef<Node>(null);
         const setCssVar = useSetCssVar(ref);
 
-        const cssVars: Record<string, string> = {};
+        const cssVars: { [key: CssVar]: string } = {};
         const restProps: Record<string, unknown> = {};
 
         for (const [key, value] of Object.entries(props)) {
-            const customProp = vars[key as `_${string}`];
-            if (customProp) {
-                cssVars[customProp] = String(value);
+            const cssVarName: CssVar = vars[key as CssVarProp];
+            if (cssVarName) {
+                cssVars[cssVarName] = String(value);
             } else {
                 restProps[key] = value;
             }
