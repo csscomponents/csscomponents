@@ -1,8 +1,19 @@
-.test {
+.varsTest {
     --background-color: red;
 
     display: inline-block;
     background: var(--background-color);
     padding: .25rem .5rem;
+    color: white;
 }
 
+.moduleTest {
+    display: inline-block;
+    background: red;
+    padding: .25rem .5rem;
+    color: white;
+
+    &.moduleTestActive {
+        background: blue;
+    }
+}

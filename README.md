@@ -2,7 +2,7 @@
 
 **The ergonomics of CSS-in-JS. The performance of plain CSS.**
 
-`csscomponents` lets you author styles as regular CSS or CSS Modules — the way you already do — then consume them through a fully typed, component-friendly API. Map component props to CSS variables with compile-time type safety, and ship **zero runtime styling code**.
+`csscomponents` lets you author styles as regular CSS or CSS Modules — the way you already do — then consume them through a fully typed, component-friendly API. Map component props to CSS classNames or variables with compile-time type safety, and ship **zero runtime styling code**.
 
 No new CSS syntax. No build plugins. No dependencies. No style engine running in your app.
 
@@ -16,17 +16,89 @@ npm install @csscomponents/csscomponents
 
 CSS-in-JS libraries like `styled-components` and Emotion made component-driven styling mainstream, but they come with real costs: a runtime CSS engine, style injection and re-serialization on every render, larger bundles, hydration mismatches, and friction with server components.
 
-Meanwhile, plain CSS and CSS Modules are fast and battle-tested — but wiring them to component props is clunky and untyped. You end up hand-writing `style={{ "--variant": variant }}`, casting away type errors, and losing autocomplete.
+Meanwhile, plain CSS and CSS Modules are fast and battle-tested — but wiring them to component props is clunky and untyped. You end up using clunky utility libraries to compose classNames or hand-writing `style={{ "--variant": variant }}`, casting away type errors, and losing autocomplete.
 
 `csscomponents` gives you the best of both worlds:
 
 - ✍️ **Author styles as normal CSS** — global stylesheets or `.module.css`, whatever fits your project
-- 🔒 **Type-safe props → CSS variables** — invalid values are caught at compile time, not in the browser
+- 🔒 **Type-safe props → CSS classNames or CSS variables** — invalid values are caught at compile time, not in the browser
 - ⚡ **Zero runtime cost** — styles are exactly the CSS you wrote. Nothing is generated, injected, or parsed at runtime
 - 📦 **Zero dependencies** — the library is TypeScript-first and ships with nothing else
 - ♻️ **Reusable by design** — define a typed prop contract once, reuse it across components, themes, and design tokens
 
 ## Quick start
+
+The library allows you to map two different types of prefixed props that map to different things.
+
+**The prefix prevents collisions with native element attributes**, since every CSS Component must be a valid, styleable HTML or SVG node.
+
+- Props prefixed with `$` map to classNames. These props are defined as booleans that turns the className on or off.
+- Props prefixed with `_` map to CSS variables. This prop are defined as a string or number and the passed value will become the value of the specified CSS variable.
+
+These prop prefixes can be used independently or together. Here are two examples showing the separate uses.
+
+### Example #1 - className props using CSS modules
+
+Define your styles in an ordinary CSS Module (or a global stylesheet):
+
+```css
+/* Button.module.css */
+.button {
+  background: blue;
+  font-size: 1rem;
+  border-radius: 8px;
+
+  &.buttonPrimary {
+    background: red;
+    font-size: 1.3rem;
+  }
+}
+```
+
+Declare how CSS classNames map to props:
+
+```tsx
+// Button.tsx
+import { cssComponent } from "@csscomponents/csscomponents";
+import styles from "./Button.module.css";
+
+const StyledButton = cssComponent('button', styles.button, {
+  $primary: styles.buttonPrimary
+});
+
+export function Button(props: React.PropsWithChildren<{
+  variant: 'primary' | 'secondary',
+}>) {
+  return (
+    <StyledButton
+      $primary={variant === 'primary'}
+      onClick={() => doSomething()}
+      aria-disabled={false}
+      type="button"
+    >
+      {props.children}
+    </StyledButton>
+  );
+}
+```
+
+Now consumers get typed, autocompleted props — and under the hood it's just plain CSS with optional classNames.
+
+```tsx
+<Button variant="primary">Click me</Button>
+/* renders:
+  <button
+    class="Button_button__x2f Button_buttonPrimary_y8g"
+    type="button"
+    aria-disabled="false"
+    onClick="[Function]"
+  >
+    Click Me
+  </button>
+*/
+```
+
+### Example #2 - CSS variable props using CSS modules
 
 Define your styles in an ordinary CSS Module (or a global stylesheet):
 
@@ -42,9 +114,7 @@ Define your styles in an ordinary CSS Module (or a global stylesheet):
 }
 ```
 
-Declare how CSS variables map to props, with full type inference:
-
-Each of your props must start with an underscore (\_). This prevents collisions with native element attributes, since every CSS Component must be a valid, styleable HTML or SVG node.
+Declare how CSS variables map to props:
 
 ```tsx
 // Button.tsx
@@ -79,7 +149,17 @@ Now consumers get typed, autocompleted props — and under the hood it's just pl
 
 ```tsx
 <Button variant="primary">Click me</Button>
-// renders: <button class="Button_button__x2f" style="--btn-bg:blue;--btn-size:1.3rem">
+/* renders:
+  <button
+    class="Button_button__x2f"
+    style="--btn-bg:blue;--btn-size:1.3rem"
+    type="button"
+    aria-disabled="false"
+    onClick="[Function]"
+  >
+    Click Me
+  </button>
+*/
 ```
 
 ## How it compares
