@@ -8,21 +8,19 @@ import {
 import { assignRefs } from "./refs";
 import type {
     CssVar,
-    CssVarProp,
-    CssVarRecord,
-    RejectInvalidKeys,
+    ValidateVars,
     StylableTagMap,
     StylableTagName,
 } from "./types";
 import { useSetCssVar } from "./useSetCssVar";
 
 export function cssComponent<
-    const Vars extends CssVarRecord,
+    Vars extends Record<string, string>,
     TagName extends StylableTagName,
 >(
     tagName: TagName,
     className: string,
-    vars: Vars & RejectInvalidKeys<Vars>,
+    vars: ValidateVars<Vars>,
 ) {
     type Node = StylableTagMap[TagName];
     type Props = ComponentPropsWithoutRef<TagName> & {
@@ -40,7 +38,7 @@ export function cssComponent<
         const restProps: Record<string, unknown> = {};
 
         for (const [key, value] of Object.entries(props)) {
-            const cssVarName: CssVar = vars[key as CssVarProp];
+            const cssVarName = vars[key] as CssVar;
             if (cssVarName) {
                 cssVars[cssVarName] = String(value);
             } else {

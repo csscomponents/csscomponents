@@ -5,10 +5,10 @@ export type StylableTagName = keyof StylableTagMap;
 export type CssVar = `--${string}`;
 export type CssVarProp = `_${string}`;
 
-export type CssVarRecord = { [key: CssVarProp]: CssVar };
-
-export type RejectInvalidKeys<
-    Vars extends CssVarRecord
-> = {
-    [K in keyof Vars]: K extends CssVarProp ? Vars[K] : never
+export type ValidateVars<Vars> = {
+    [K in keyof Vars]: K extends CssVarProp
+        ? Vars[K] extends CssVar
+            ? Vars[K]
+            : `css var \`${Vars[K] & string}\` must start with --`
+        : `prop \`${K & string}\` must start with _`;
 };
