@@ -23,7 +23,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "tsc": "tsc --noEmit",
+    "tsc": "tsc -b",
     "lint": "oxlint",
     "preview": "vite preview",
     "prepublishOnly": "npm run build"
