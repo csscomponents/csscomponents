@@ -2,7 +2,13 @@
 
 **The ergonomics of CSS-in-JS. The performance of plain CSS.**
 
-`csscomponents` lets you author styles as regular CSS or CSS Modules — the way you already do — then consume them through a fully typed, component-friendly API. Map component props to CSS classNames or variables with compile-time type safety, and ship **zero runtime styling code**.
+[![NPM @cssComponents/cssComponents][npm-badge]](https://www.npmjs.com/package/@csscomponents/csscomponents)
+[![Git cssComponents/cssComponents][git-badge]](https://github.com/csscomponents/csscomponents)
+[![License: ISC][license-badge]](https://opensource.org/license/isc)
+
+---
+
+`cssComponents` lets you author styles as regular CSS or CSS Modules — the way you already do — then consume them through a fully typed, component-friendly API. Map component props to CSS classNames or variables with compile-time type safety, and ship **zero runtime styling code**.
 
 No new CSS syntax. No build plugins. No dependencies. No style engine running in your app.
 
@@ -18,7 +24,7 @@ CSS-in-JS libraries like `styled-components` and Emotion made component-driven s
 
 Meanwhile, plain CSS and CSS Modules are fast and battle-tested — but wiring them to component props is clunky and untyped. You end up using clunky utility libraries to compose classNames or hand-writing `style={{ "--variant": variant }}`, casting away type errors, and losing autocomplete.
 
-`csscomponents` gives you the best of both worlds:
+`cssComponents` gives you the best of both worlds:
 
 - ✍️ **Author styles as normal CSS** — global stylesheets or `.module.css`, whatever fits your project
 - 🔒 **Type-safe props → CSS classNames or CSS variables** — invalid values are caught at compile time, not in the browser
@@ -35,7 +41,7 @@ The library allows you to map two different types of prefixed props that map to 
 - Props prefixed with `$` map to classNames. These props are defined as booleans that turns the className on or off.
 - Props prefixed with `_` map to CSS variables. This prop are defined as a string or number and the passed value will become the value of the specified CSS variable.
 
-These prop prefixes can be used independently or together. Here are two examples showing the separate uses.
+These prop prefixes can be used independently or together. Here are three examples showing the separate uses, then a combined use.
 
 ### Example #1 - className props using CSS modules
 
@@ -71,7 +77,7 @@ export function Button(props: React.PropsWithChildren<{
 }>) {
   return (
     <StyledButton
-      $primary={variant === 'primary'}
+      $primary={props.variant === 'primary'}
       onClick={() => doSomething()}
       aria-disabled={false}
       type="button"
@@ -129,7 +135,7 @@ const StyledButton = cssComponent('button', styles.button, {
 export function Button(props: React.PropsWithChildren<{
   variant: 'primary' | 'secondary',
 }>) {
-  const isPrimary = variant === 'primary';
+  const isPrimary = props.variant === 'primary';
 
   return (
     <StyledButton
@@ -162,18 +168,104 @@ Now consumers get typed, autocompleted props — and under the hood it's just pl
 */
 ```
 
+### Example #3 - combining className and CSS variable props
+
+The `$` and `_` prefixes shine together: a boolean toggles a structural *state* (which rule applies), while a variable passes a continuous *value* into that rule.
+
+Define your styles in an ordinary CSS Module:
+
+```css
+/* Menu.module.css */
+.menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 12rem;
+  background: white;
+
+  /* hidden and inert while closed */
+  max-width: 0;
+  opacity: 0;
+  translate: 0 4px;
+  transition: opacity 120ms ease, translate 120ms ease, max-width 120ms ease;
+
+  &.menuOpen {
+    max-width: 100vw;
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  &.menuActive {
+    outline: 2px solid var(--menu-accent);
+  }
+}
+```
+
+Declare both kinds of props on one component:
+
+```tsx
+// Menu.tsx
+import { cssComponent } from "@csscomponents/csscomponents";
+import styles from "./Menu.module.css";
+
+const StyledMenu = cssComponent('div', styles.menu, {
+  $open: styles.menuOpen,      // boolean → className: drives the open/close transition
+  $active: styles.menuActive,  // boolean → className: active-item highlight rule
+  _accent: '--menu-accent',    // variable → accent color for the active state
+});
+
+export function Menu(props: React.PropsWithChildren<{
+  open: boolean;
+  active: boolean;
+  accentColor?: string;
+}>) {
+  return (
+    <StyledMenu
+      $open={props.open}
+      $active={props.active}
+      _accent={props.accentColor ?? 'var(--color-brand)'}
+      role="menu"
+    >
+      {props.children}
+    </StyledMenu>
+  );
+}
+```
+
+Both prefixes resolve in a single render — the className toggles the transition, the variable feeds it:
+
+```tsx
+<Menu open={isOpen} active={activeItem !== null} accentColor="#6d4aff">
+  {/* menu items */}
+</Menu>
+/* renders:
+  <div
+    class="Menu_menu__a1b Menu_menuOpen_c3d Menu_menuActive_e5f"
+    style="--menu-accent:#6d4aff"
+    role="menu"
+  >
+    …
+  </div>
+*/
+```
+
+Note how the state lives in CSS (the open/closed transition, the active outline) and the value flows in as a variable — no inline `style` merging, no `classnames()` call, no conditional template strings.
+
 ## How it compares
 
-| | `styled-components` / Emotion | Linaria / vanilla-extract | Plain CSS / CSS Modules | **csscomponents** |
-|---|---|---|---|---|
-| Author in regular CSS | ❌ tagged templates | ❌ DSL / TS files | ✅ | ✅ |
-| Type-safe prop mapping | ✅ | ✅ | ❌ | ✅ |
-| Runtime style engine | ✅ (costly) | ❌ | ❌ | ❌ |
-| Requires build-tool plugin | ❌ | ✅ | often | ❌ |
-| Dependencies | many | several | none | **none** |
-| Works with RSC / SSR edge cases | painful | ✅ | ✅ | ✅ |
+| | `styled-components` / Emotion | Linaria / vanilla-extract | `classnames` | Plain CSS / CSS Modules | **cssComponents** |
+|---|---|---|---|---|---|
+| Author in regular CSS | ❌ tagged templates | ❌ DSL / TS files | ✅ | ✅ | ✅ |
+| Type-safe prop mapping | ✅ | ✅ | ❌ ad-hoc per component | ❌ | ✅ |
+| CSS variable → prop mapping | ✅ serialized at runtime | ✅ | ❌ classNames only | ❌ manual `style` objects | ✅ typed |
+| Runtime style engine | ✅ (costly) | ❌ | ❌ (class strings computed at render) | ❌ | ❌ |
+| Requires build-tool plugin | ❌ | ✅ | often | often | ❌ |
+| Dependencies | many | several | none | none | **none** |
+| Works with RSC / SSR edge cases | painful | ✅ | ✅ | ✅ | ✅ |
 
-Because `csscomponents` doesn't parse, transform, or emit CSS, it sidesteps the problems that plague runtime CSS-in-JS — bundle bloat, insertion order bugs, flash-of-unstyled-content, and incompatibility with server components — while being simpler to adopt than zero-runtime compilers that mandate specific build setups.
+`classnames` solves only half the problem: composing conditional class strings ad hoc, with no typing and no support for CSS variables — each component re-invents its own mapping, and none of it is checked by the compiler. `cssComponents` formalizes that composition into a single reusable prop contract, covering both classNames (`$` prefix) and CSS variables (`_` prefix).
+
+Beyond that, `cssComponents` doesn't parse, transform, or emit CSS, so it sidesteps the problems that plague runtime CSS-in-JS — bundle bloat, insertion order bugs, flash-of-unstyled-content, and incompatibility with server components — while being simpler to adopt than zero-runtime compilers that mandate specific build setups.
 
 ## Features
 
@@ -210,3 +302,9 @@ Yes. Both approaches can coexist while you move components over one at a time.
 ## License
 
 [ISC](https://opensource.org/license/isc)
+
+<!-- badges -->
+
+[npm-badge]: https://img.shields.io/badge/NPM-@cssComponents%2FcssComponents-blue
+[git-badge]: https://img.shields.io/badge/Git-cssComponents%2FcssComponents-red
+[license-badge]: https://img.shields.io/badge/License-ISC-green
