@@ -2,7 +2,7 @@
 
 **The ergonomics of CSS-in-JS. The performance of plain CSS.**
 
-[<img src="https://img.shields.io/badge/View_the-README-green" style="height: 30px;" alt="View the README" />](../README.md)
+[<img src="https://img.shields.io/badge/%E2%97%80-README-green" style="height: 30px;" alt="Back to README" />](../README.md)
 
 ## How it compares
 
@@ -14,8 +14,8 @@ Every tool in this space makes different trade-offs. The point of this table is 
 | Nothing new to learn | ✅ | ❌ | ❌ new CSS-in-TS syntax | ❌ ad-hoc patterns per component | ✅ |
 | Type-safe prop mapping | ✅ | ✅ | ✅ | ❌ ad-hoc per component | ❌ |
 | CSS variable → prop mapping | ✅ typed | ✅ serialized at runtime | ✅ | ❌ classNames only | ❌ manual `style` objects |
-| Runtime style engine | ❌ | ✅ | ❌ | ❌ (class strings computed at render) | ❌ |
-| Requires build-tool plugin | ❌ | ❌ | ✅ | often | often |
+| Runtime-free styling | ✅ | ❌ runtime style engine | ✅ | ✅ class strings computed at render | ✅ |
+| No build-tool plugin required | ✅ | ✅ | ❌ plugin required | ⚠️ often needed | ⚠️ often needed |
 | Dependencies | **none** | many | several | none | none |
 | Works with RSC / SSR edge cases | ✅ | some rough edges | ✅ | ✅ | ✅ |
 

@@ -2,7 +2,7 @@
 
 **The ergonomics of CSS-in-JS. The performance of plain CSS.**
 
-[<img src="https://img.shields.io/badge/View_the-README-green" style="height: 30px;" alt="View the README" />](../README.md)
+[<img src="https://img.shields.io/badge/%E2%97%80-README-green" style="height: 30px;" alt="Back to README" />](../README.md)
 
 ## Quick start
 

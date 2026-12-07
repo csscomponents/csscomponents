@@ -2,11 +2,12 @@
 
 **The ergonomics of CSS-in-JS. The performance of plain CSS.**
 
-[<img src="https://img.shields.io/badge/View_the-Quickstart-green" style="height: 30px;" alt="View the Quickstart" />](./docs/quickstart.md)
-[<img src="https://img.shields.io/badge/How_It-Compares-orange" style="height: 30px;" alt="How it Compares" />](./docs/comparison.md)
+[<img src="https://img.shields.io/badge/View_the-Quickstart_%E2%96%B6-forestgreen" style="height: 30px;" alt="View the Quickstart" />](./docs/quickstart.md)
+[<img src="https://img.shields.io/badge/How_It-Compares_%E2%96%B6-orange" style="height: 30px;" alt="How it Compares" />](./docs/comparison.md)
 
 [![NPM @cssComponents/cssComponents][npm-badge]](https://www.npmjs.com/package/@csscomponents/csscomponents)
 [![Git cssComponents/cssComponents][git-badge]](https://github.com/csscomponents/csscomponents)
+[![Size: <1kb unzipped][size-badge]](https://bundlephobia.com/package/%40csscomponents%2Fcsscomponents)
 [![License: ISC][license-badge]](https://opensource.org/license/isc)
 
 ---
@@ -60,12 +61,15 @@ There's nothing new to learn. No template-literal DSL, no type-safe CSS syntax t
 
 It also pairs beautifully with heavier solutions: adopt it for a new project from day one, or introduce it into one corner of an existing codebase alongside whatever you use today, then take it further if you outgrow it.
 
+`cssComponents` is also magnitudes smaller (less than 1kb unzipped) than comparable libraries. [See the comparison](https://bundlephobia.com/package/%40csscomponents%2Fcsscomponents).
+
 ## License
 
 [ISC](https://opensource.org/license/isc)
 
 <!-- badges -->
 
-[npm-badge]: https://img.shields.io/badge/NPM-@cssComponents%2FcssComponents-blue
-[git-badge]: https://img.shields.io/badge/Git-cssComponents%2FcssComponents-teal
-[license-badge]: https://img.shields.io/badge/License-ISC-red
+[npm-badge]: https://img.shields.io/badge/NPM-@cssComponents%2FcssComponents-darkslateblue
+[git-badge]: https://img.shields.io/badge/Git-cssComponents%2FcssComponents-steelblue
+[size-badge]: https://img.shields.io/badge/Size-%3C_1kb_unzipped-olivedrab
+[license-badge]: https://img.shields.io/badge/License-ISC-slategray
