@@ -1,4 +1,4 @@
-# 🧬 [csscomponents](https://github.com/csscomponents/csscomponents)
+# 🧬 [cssComponents](https://github.com/csscomponents/csscomponents)
 
 **The ergonomics of CSS-in-JS. The performance of plain CSS.**
 
@@ -20,17 +20,21 @@ npm install @csscomponents/csscomponents
 
 ## Why?
 
+If you already use CSS Modules, you know how pleasant native CSS is to author: real cascades, nesting, media queries, and editor support, powered by standardized browser technology that's been battle-tested for decades. The only thing missing is the ergonomics — connecting those classes to your component props in a way that's typed and reusable.
+
 CSS-in-JS libraries like `styled-components` and Emotion made component-driven styling mainstream, but they come with real costs: a runtime CSS engine, style injection and re-serialization on every render, larger bundles, hydration mismatches, and friction with server components.
 
-Meanwhile, plain CSS and CSS Modules are fast and battle-tested — but wiring them to component props is clunky and untyped. You end up using clunky utility libraries to compose classNames or hand-writing `style={{ "--variant": variant }}`, casting away type errors, and losing autocomplete.
-
-`cssComponents` gives you the best of both worlds:
+`cssComponents` gives you the best of both worlds. It's a lightweight entry point into component-driven styling:
 
 - ✍️ **Author styles as normal CSS** — global stylesheets or `.module.css`, whatever fits your project
 - 🔒 **Type-safe props → CSS classNames or CSS variables** — invalid values are caught at compile time, not in the browser
 - ⚡ **Zero runtime cost** — styles are exactly the CSS you wrote. Nothing is generated, injected, or parsed at runtime
 - 📦 **Zero dependencies** — the library is TypeScript-first and ships with nothing else
 - ♻️ **Reusable by design** — define a typed prop contract once, reuse it across components, themes, and design tokens
+
+There's nothing new to learn. No template-literal DSL, no type-safe CSS syntax to pick up, no class-string utilities to wire into every component. If you can write CSS, you already know `cssComponents` — the library simply maps your existing classes and custom properties to props, and TypeScript takes care of the rest.
+
+It also pairs beautifully with heavier solutions: adopt it for a new project from day one, or introduce it into one corner of an existing codebase alongside whatever you use today, then take it further if you outgrow it.
 
 ## Quick start
 
@@ -253,25 +257,30 @@ Note how the state lives in CSS (the open/closed transition, the active outline)
 
 ## How it compares
 
+Every tool in this space makes different trade-offs. The point of this table is to show where `cssComponents` sits, so you can pick what fits your project — not to crown a winner.
+
 | | `styled-components` / Emotion | Linaria / vanilla-extract | `classnames` | Plain CSS / CSS Modules | **cssComponents** |
 |---|---|---|---|---|---|
 | Author in regular CSS | ❌ tagged templates | ❌ DSL / TS files | ✅ | ✅ | ✅ |
+| Nothing new to learn | ❌ | ❌ new CSS-in-TS syntax | ❌ ad-hoc patterns per component | ✅ | ✅ |
 | Type-safe prop mapping | ✅ | ✅ | ❌ ad-hoc per component | ❌ | ✅ |
 | CSS variable → prop mapping | ✅ serialized at runtime | ✅ | ❌ classNames only | ❌ manual `style` objects | ✅ typed |
-| Runtime style engine | ✅ (costly) | ❌ | ❌ (class strings computed at render) | ❌ | ❌ |
+| Runtime style engine | ✅ | ❌ | ❌ (class strings computed at render) | ❌ | ❌ |
 | Requires build-tool plugin | ❌ | ✅ | often | often | ❌ |
 | Dependencies | many | several | none | none | **none** |
-| Works with RSC / SSR edge cases | painful | ✅ | ✅ | ✅ | ✅ |
+| Works with RSC / SSR edge cases | some rough edges | ✅ | ✅ | ✅ | ✅ |
 
-`classnames` solves only half the problem: composing conditional class strings ad hoc, with no typing and no support for CSS variables — each component re-invents its own mapping, and none of it is checked by the compiler. `cssComponents` formalizes that composition into a single reusable prop contract, covering both classNames (`$` prefix) and CSS variables (`_` prefix).
+Runtime CSS-in-JS libraries like `styled-components` and Emotion deliver excellent developer experience and remain a fine choice where their features earn their weight. If you don't need a runtime engine, though, `cssComponents` is an easier place to start.
 
-Beyond that, `cssComponents` doesn't parse, transform, or emit CSS, so it sidesteps the problems that plague runtime CSS-in-JS — bundle bloat, insertion order bugs, flash-of-unstyled-content, and incompatibility with server components — while being simpler to adopt than zero-runtime compilers that mandate specific build setups.
+Tooling-oriented alternatives such as vanilla-extract and Linaria achieve zero-runtime styling by introducing their own type-safe CSS syntax — powerful, but it's another dialect to learn, and it locks your styles into their build pipeline. `cssComponents` keeps you writing the standardized CSS you already know. Similarly, `classnames` and friends solve the conditional-classNames half of the problem, but ad hoc and untyped — `cssComponents` formalizes that same composition into a single reusable prop contract, covering both classNames (`$` prefix) and CSS variables (`_` prefix).
+
+Since `cssComponents` never parses, transforms, or emits CSS, you also sidestep the runtime CSS-in-JS pain points — bundle bloat, insertion order quirks, flash-of-unstyled-content — without adopting a compiler or build plugin at all.
 
 ## Features
 
 ### Type-safe CSS variable props
 
-Every variable you map becomes a typed prop. Pass an invalid value and it's a compile error, not a silent bug in production.
+Every variable you map becomes a typed prop.
 
 ### Works with global CSS and CSS Modules
 
@@ -296,8 +305,8 @@ No. If your environment already loads CSS (which every React setup does), you're
 **What happens to unsupported CSS features?**
 Nothing special — you wrote the CSS, so whatever your CSS supports works, unchanged.
 
-**Can I migrate from styled-components gradually?**
-Yes. Both approaches can coexist while you move components over one at a time.
+**Can I use it alongside styled-components or another styling solution?**
+Yes. Everything here is plain CSS classes and variables, so it coexists cleanly with whatever you already use — adopt it for one component or one folder and grow from there.
 
 ## License
 
