@@ -1,15 +1,20 @@
-import react from "@vitejs/plugin-react";
-import { resolve } from "node:path";
 import { defineConfig } from "vite";
 import dts from "vite-plugin-dts";
+import react from "@vitejs/plugin-react";
+import { resolve } from "node:path";
 
-// https://vite.dev/config/
 export default defineConfig({
   plugins: [
     react(),
     dts({
       tsconfigPath: "./tsconfig.app.json",
-      include: ['lib'],
+      include: ["lib"],
+      // Exclude test and setup files from type generation
+      exclude: [
+        "**/*.test.ts",
+        "**/*.test.tsx",
+        "**/setupTests.ts",
+      ],
     }),
   ],
   build: {
@@ -20,8 +25,14 @@ export default defineConfig({
       fileName: "csscomponents",
     },
     rollupOptions: {
-      // externalize deps we don't want bundled
-      external: ['react', 'react-dom', 'react/jsx-runtime']
-    }
-  }
-})
+      // Externalize deps and ensure test/setup files are never bundled
+      external: [
+        "react",
+        "react-dom",
+        "react/jsx-runtime",
+        /\.test\.tsx?$/,
+        /setupTests\.ts$/,
+      ],
+    },
+  },
+});
