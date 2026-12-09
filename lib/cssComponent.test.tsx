@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { cssComponent } from './cssComponent';
-import type { ComponentProps } from 'react';
+import { createRef, type ComponentProps } from 'react';
 
 const BASE_CLASSNAME = 'baseTestClassName';
 const SECONDARY_CLASSNAME = 'secondaryTestClassName';
@@ -39,6 +39,16 @@ describe('cssComponent', () => {
         expect(div.id).toBe('test-id');
         expect(div.dataset.anything).toBe('could be anything');
         expect(div.getAttribute('aria-hidden')).toBe('false');
+    });
+
+    it('forwards passed ref', () => {
+        const ref = createRef<HTMLDivElement>();
+
+        render(<Component ref={ref} />);
+
+        const div = screen.getByTestId(TEST_ID);
+
+        expect(div).toEqual(ref.current);
     });
 
     describe('className tests', () => {
