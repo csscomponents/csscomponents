@@ -24,9 +24,11 @@ export function splitProps<
 
     for (const [key, value] of Object.entries(props)) {
         if (isCssVarProp(key)) {
-            cssVars[vars[key] as CssVar] = String(value);
+            if (vars[key]) {
+                cssVars[vars[key] as CssVar] = String(value);
+            }
         } else if (isCssClassNameProp(key)) {
-            if (value) {
+            if (value && vars[key]) {
                 cssClasses.push(vars[key]);
             }
         } else {
