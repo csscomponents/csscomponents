@@ -19,7 +19,7 @@ export type ValidateVars<Vars> = {
 };
 
 export type CssComponentProps<
-    Vars extends Record<string, string>,
+    Vars extends object,
     TagName extends StylableTagName,
 > = ComponentPropsWithoutRef<TagName> & {
     [Key in keyof Vars]?:

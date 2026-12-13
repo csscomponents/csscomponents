@@ -13,7 +13,9 @@ const StyledModuleDiv = cssComponent('div', styles.moduleTest, {
 
 const StyledGlobalDiv = cssComponent('div', 'globalTest', {
   $active: 'globalTestActive',
-})
+});
+
+const StyledWithoutVars = cssComponent('div', 'globalTest');
 
 export function App() {
   const [bgVar, setBgVar] = useState('red');
@@ -46,6 +48,12 @@ export function App() {
           Click me to change colors using global CSS
         </StyledGlobalDiv>
       </div>
+      <StyledWithoutVars
+        id="yes"
+        onClick={() => console.log('clicked but no style changes')}
+      >
+        Styled with no style variables
+      </StyledWithoutVars>
     </>
   )
 };

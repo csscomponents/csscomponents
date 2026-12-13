@@ -1,6 +1,6 @@
 {
   "name": "@csscomponents/csscomponents",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "type": "module",
   "repository": {
     "type": "git",
@@ -22,11 +22,11 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vitest run && vite build",
-    "tsc": "tsc -b",
+    "build": "tsc --noEmit && vite build",
+    "tsc": "tsc --noEmit",
     "lint": "oxlint",
     "preview": "vite preview",
-    "prepublishOnly": "npm run build",
+    "prepublishOnly": "vitest run && npm run build",
     "test": "vitest"
   },
   "peerDependencies": {

@@ -10,18 +10,25 @@ function isCssClassNameProp(key: string): key is CssClassNameProp {
 }
 
 export function splitProps<
-    Vars extends Record<string, string>,
+    Vars extends object,
     TagName extends StylableTagName,
     Props extends CssComponentProps<Vars, TagName>,
 >(
     className: string,
     props: Props,
-    vars: Vars,
+    vars?: Vars,
 ) {
     const cssVars: { [key: CssVar]: string } = {};
     const cssClasses: string[] = [className];
     const restProps: Record<string, unknown> = {};
 
+    if (!vars) {
+        return {
+            cssVars,
+            cssClasses,
+            restProps: props,
+        };
+    }
     for (const [key, value] of Object.entries(props)) {
         if (isCssVarProp(key)) {
             if (vars[key]) {

@@ -60,12 +60,12 @@ import { splitProps } from "./splitProps";
  * ```
  */
 export function cssComponent<
-    Vars extends Record<string, string>,
     TagName extends StylableTagName,
+    Vars extends object = Record<never, never>,
 >(
     tagName: TagName,
     className: string,
-    vars: ValidateVars<Vars>,
+    vars?: ValidateVars<Vars>,
 ) {
     type Node = StylableTagMap[TagName];
     type Props = CssComponentProps<Vars, TagName>;

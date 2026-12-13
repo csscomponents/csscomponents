@@ -52,6 +52,16 @@ describe('cssComponent', () => {
         expect(div).toEqual(ref.current);
     });
 
+    it('allows a component to have no variable configuration', () => {
+        const NoCssVarsComponent = cssComponent('span', 'test');
+
+        render(<NoCssVarsComponent id="testid">Test Text</NoCssVarsComponent>);
+
+        const div = screen.getByText('Test Text');
+
+        expect(div.id).toBe('testid');
+    });
+
     describe('className tests', () => {
         it('contains the secondary class if the prop is set to true', () => {
             render(<Component $secondaryClass />);
