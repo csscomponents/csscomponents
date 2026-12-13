@@ -1,4 +1,4 @@
-import type { CssClassNameProp, CssComponentProps, CssVar, CssVarProp, StylableTagName } from "./types";
+import type { CssClassNameProp, CssVar, CssVarProp } from "./types";
 
 
 function isCssVarProp(key: string): key is CssVarProp {
@@ -11,8 +11,7 @@ function isCssClassNameProp(key: string): key is CssClassNameProp {
 
 export function splitProps<
     Vars extends object,
-    TagName extends StylableTagName,
-    Props extends CssComponentProps<Vars, TagName>,
+    Props extends object
 >(
     className: string,
     props: Props,
@@ -22,16 +21,9 @@ export function splitProps<
     const cssClasses: string[] = [className];
     const restProps: Record<string, unknown> = {};
 
-    if (!vars) {
-        return {
-            cssVars,
-            cssClasses,
-            restProps: props,
-        };
-    }
-    for (const [key, value] of Object.entries(props)) {
+    for (const [key, value] of Object.entries(props || {})) {
         if (isCssVarProp(key)) {
-            if (vars[key]) {
+            if (vars[key] && vars[key].startsWith('--')) {
                 cssVars[vars[key] as CssVar] = String(value);
             }
         } else if (isCssClassNameProp(key)) {

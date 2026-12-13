@@ -1,17 +1,14 @@
 import {
     forwardRef,
-    useLayoutEffect,
-    useRef,
+    type ComponentPropsWithoutRef,
     type ElementType,
 } from "react";
-import { assignRefs } from "./refs";
 import type {
     ValidateVars,
-    StylableTagMap,
-    StylableTagName,
     CssComponentProps,
+    CssComponentNode,
+    StylableSource,
 } from "./types";
-import { useSetCssVar } from "./useSetCssVar";
 import { splitProps } from "./splitProps";
 
 /**
@@ -60,40 +57,34 @@ import { splitProps } from "./splitProps";
  * ```
  */
 export function cssComponent<
-    TagName extends StylableTagName,
+    Source extends StylableSource,
     Vars extends object = Record<never, never>,
 >(
-    tagName: TagName,
+    source: Source,
     className: string,
     vars?: ValidateVars<Vars>,
 ) {
-    type Node = StylableTagMap[TagName];
-    type Props = CssComponentProps<Vars, TagName>;
+    type Node = CssComponentNode<Source>;
+    type Props = CssComponentProps<Vars, ComponentPropsWithoutRef<Source>>;
 
     return forwardRef<Node, Props>(function CssComponent(
         props,
         externalRef
     ) {
-        const ref = useRef<Node>(null);
-        const setCssVar = useSetCssVar(ref);
-
         const {
             cssVars,
             cssClasses,
             restProps,
         } = splitProps(className, props, vars);
 
-        useLayoutEffect(() => {
-            setCssVar(cssVars);
-        });
-
-        const Tag = tagName as ElementType;
+        const Tag = source as ElementType;
 
         return (
             <Tag
                 {...restProps}
                 className={cssClasses.join(' ')}
-                ref={assignRefs(ref, externalRef)}
+                ref={externalRef}
+                style={cssVars}
             />
         )
     });

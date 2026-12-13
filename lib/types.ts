@@ -1,7 +1,9 @@
-import type { ComponentPropsWithoutRef } from "react";
+import type { ComponentRef, ComponentType } from "react";
 
 export type StylableTagMap = SVGElementTagNameMap & HTMLElementTagNameMap;
 export type StylableTagName = keyof StylableTagMap;
+
+export type StylableSource = StylableTagName | ComponentType<any>;
 
 export type CssVar = `--${string}`;
 export type CssVarProp = `_${string}`;
@@ -20,8 +22,8 @@ export type ValidateVars<Vars> = {
 
 export type CssComponentProps<
     Vars extends object,
-    TagName extends StylableTagName,
-> = ComponentPropsWithoutRef<TagName> & {
+    BaseProps extends object,
+> = BaseProps & {
     [Key in keyof Vars]?:
         Key extends CssVarProp
             ? string | number
@@ -29,3 +31,10 @@ export type CssComponentProps<
                 ? boolean
                 : never;
 };
+
+export type CssComponentNode<Source extends StylableSource> =
+    Source extends StylableTagName
+        ? StylableTagMap[Source]
+        : Source extends ComponentType<any>
+            ? ComponentRef<Source>
+            : never;
