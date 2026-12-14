@@ -21,13 +21,13 @@ export function splitProps<
     const cssClasses: string[] = [className];
     const restProps: Record<string, unknown> = {};
 
-    for (const [key, value] of Object.entries(props || {})) {
-        if (isCssVarProp(key)) {
-            if (vars[key] && vars[key].startsWith('--')) {
+    for (const [key, value] of Object.entries(props)) {
+        if (vars?.[key] && isCssVarProp(key)) {
+            if (vars[key].startsWith('--')) {
                 cssVars[vars[key] as CssVar] = String(value);
             }
-        } else if (isCssClassNameProp(key)) {
-            if (value && vars[key]) {
+        } else if (vars?.[key] && isCssClassNameProp(key)) {
+            if (value) {
                 cssClasses.push(vars[key]);
             }
         } else {
