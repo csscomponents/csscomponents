@@ -22,13 +22,15 @@ export function splitProps<
     const restProps: Record<string, unknown> = {};
 
     for (const [key, value] of Object.entries(props)) {
-        if (vars?.[key] && isCssVarProp(key)) {
-            if (vars[key].startsWith('--')) {
-                cssVars[vars[key] as CssVar] = String(value);
+        const mappedTo = vars?.[key as keyof Vars];
+
+        if (mappedTo && isCssVarProp(key)) {
+            if (String(mappedTo).startsWith('--')) {
+                cssVars[mappedTo as CssVar] = String(value);
             }
-        } else if (vars?.[key] && isCssClassNameProp(key)) {
+        } else if (mappedTo && isCssClassNameProp(key)) {
             if (value) {
-                cssClasses.push(vars[key]);
+                cssClasses.push(String(mappedTo));
             }
         } else {
             restProps[key] = value;
