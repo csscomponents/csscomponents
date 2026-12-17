@@ -62,6 +62,40 @@ describe('cssComponent', () => {
         expect(div.id).toBe('testid');
     });
 
+    describe('classNames and style', () => {
+        it('sets className to the passed config class', () => {
+            render(<Component />);
+    
+            const div = screen.getByTestId(TEST_ID);
+    
+            expect(div.className).toEqual(BASE_CLASSNAME);
+            expect(div.classList.length).toBe(1);
+        });
+
+        it('allows additional classes to be passed to the component', () => {
+            const OTHER_CLASSNAME = 'dynamic-classname';
+            render(<Component className={OTHER_CLASSNAME} />);
+    
+            const div = screen.getByTestId(TEST_ID);
+    
+            expect(div).toHaveClass(BASE_CLASSNAME);
+            expect(div).toHaveClass(OTHER_CLASSNAME);
+            expect(div.classList.length).toBe(2);
+        });
+
+        it('passes along style object', () => {
+            render(<Component style={{
+                background: 'lightgreen',
+                border: '10px dotted black',
+            }} />);
+
+            const div = screen.getByTestId(TEST_ID);
+
+            expect(div.style.background).toBe('lightgreen');
+            expect(div.style.border).toBe('10px dotted black');
+        });
+    });
+
     describe('className tests', () => {
         it('contains the secondary class if the prop is set to true', () => {
             render(<Component $secondaryClass />);
@@ -80,36 +114,56 @@ describe('cssComponent', () => {
     
             expect(screen.getByTestId(TEST_ID)).not.toHaveClass(SECONDARY_CLASSNAME);
         });
+
+        it('allows additional classes to be passed to the component in addition to configuration classes', () => {
+            const OTHER_CLASSNAME = 'dynamic-classname';
+            render(<Component $secondaryClass className={OTHER_CLASSNAME} />);
+    
+            const div = screen.getByTestId(TEST_ID);
+    
+            expect(div).toHaveClass(BASE_CLASSNAME);
+            expect(div).toHaveClass(SECONDARY_CLASSNAME);
+            expect(div).toHaveClass(OTHER_CLASSNAME);
+            expect(div.classList.length).toBe(3);
+        });
     });
 
     describe('css variable tests', () => {
-        function getTestVarValue() {
-            const component = screen.getByTestId(TEST_ID)
-            return getComputedStyle(component).getPropertyValue(TEST_VAR).trim();
-        };
 
         it('sets the CSS variable to a measurement if set', () => {
             render(<Component _varTest="-999rem" />);
 
-            expect(getTestVarValue()).toBe("-999rem");
+            expect(screen.getByTestId(TEST_ID)).toHaveStyle({ [TEST_VAR]: '-999rem' });
         });
 
         it('sets the CSS variable to a color if set', () => {
             render(<Component _varTest="#ff00ff" />);
 
-            expect(getTestVarValue()).toBe("#ff00ff");
+            expect(screen.getByTestId(TEST_ID)).toHaveStyle({ [TEST_VAR]: '#ff00ff' });
         });
 
         it('sets the CSS variable to a plain number if set', () => {
             render(<Component _varTest={6789} />);
 
-            expect(getTestVarValue()).toBe("6789");
+            expect(screen.getByTestId(TEST_ID)).toHaveStyle({ [TEST_VAR]: '6789' });
         });
 
         it('omits the CSS variable if absent', () => {
             render(<Component />);
 
-            expect(getTestVarValue()).toBe("");
+            expect(screen.getByTestId(TEST_ID)).toHaveStyle({ [TEST_VAR]: '' });
+        });
+
+        it('passes along additional style settings', () => {
+            render(<Component _varTest="1rem" style={{
+                background: 'lightgreen',
+                border: '10px dotted black',
+            }} />);
+
+            const div = screen.getByTestId(TEST_ID);
+            expect(div.style.getPropertyValue(TEST_VAR)).toBe('1rem');
+            expect(div.style.getPropertyValue('background')).toBe('lightgreen');
+            expect(div.style.getPropertyValue('border')).toBe('10px dotted black');
         });
     });
 

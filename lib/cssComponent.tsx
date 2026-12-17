@@ -11,6 +11,10 @@ import type {
 } from "./types";
 import { splitProps } from "./splitProps";
 
+function composeClassNames(className: string, otherClassNames: string | undefined) {
+    return otherClassNames ? `${className} ${otherClassNames}` : className;
+}
+
 /**
  * Creates a typed, styleable React component from an HTML/SVG tag, a base
  * className, and a mapping of prefixed props to CSS.
@@ -75,7 +79,11 @@ export function cssComponent<
             cssVars,
             cssClasses,
             restProps,
-        } = splitProps(className, props, vars);
+        } = splitProps(
+            composeClassNames(className, props.className),
+            props,
+            vars,
+        );
 
         const Tag = source as ElementType;
 
@@ -84,7 +92,7 @@ export function cssComponent<
                 {...restProps}
                 className={cssClasses.join(' ')}
                 ref={externalRef}
-                style={cssVars}
+                style={{ ...props.style, ...cssVars }}
             />
         )
     });
