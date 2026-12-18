@@ -98,3 +98,7 @@ export function cssComponent<
     });
 }
 
+export type CssComponent<
+    Source extends StylableSource,
+    Vars extends object = Record<never, never>,
+> = ReturnType<typeof cssComponent<Source, Vars>>;
